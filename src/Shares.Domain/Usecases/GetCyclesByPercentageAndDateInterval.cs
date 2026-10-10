@@ -24,7 +24,7 @@ namespace Shares.Domain.Usecases
         public async Task<Matrix> Create()
         {
             var matrix = new Matrix();
-            foreach (var ticker in Constants.DropTickers)
+            foreach (var ticker in Constants.CurrentPerformanceTickers)
             {
                 matrix.Tickers.Add(ticker);
                 
