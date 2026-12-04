@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Shares.Domain.Entities;
@@ -11,13 +12,11 @@ public class RevenueCalculator(IDownloadRevenue downloadRevenue)
     private const int NumberOfQuarters = 4;
     private const decimal OneBillion = 1_000_000_000m;
 
-    public async Task<Matrix> Get()
+    public async Task<IReadOnlyCollection<Revenue>> GetAll()
     {
-        var matrix = new Matrix();
+        var revenues = new List<Revenue>();
         foreach (var ticker in Constants.CurrentPerformanceTickers)
         {
-            matrix.Tickers.Add(ticker);
-
             decimal? totalRevenue = null;
             try
             {
@@ -35,9 +34,13 @@ public class RevenueCalculator(IDownloadRevenue downloadRevenue)
                 Console.WriteLine($"Failed to download revenue for {ticker}: {exception.Message}");
             }
 
-            matrix.AddColumn([totalRevenue]);
+            revenues.Add(new Revenue
+            {
+                Ticker = ticker,
+                RevenueLastFourQuarters = totalRevenue
+            });
         }
 
-        return matrix;
+        return revenues;
     }
 }

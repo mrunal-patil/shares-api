@@ -5,13 +5,14 @@ using Shares.Domain.Usecases;
 namespace Shares.WebService.Controllers;
 
 [ApiController]
+[Route("Revenue-Last-Four-Quarters")]
 public class RevenueController(RevenueCalculator revenueCalculator) : ControllerBase
 {
-    [HttpGet("Revenue-Last-Four-Quarters")]
+    [HttpGet]
     public async Task<IActionResult> GetRevenueOverLastFourQuarters()
     {
-        var matrix = await revenueCalculator.Get();
+        var revenues = await revenueCalculator.GetAll();
 
-        return Ok(matrix);
+        return Ok(revenues);
     }
 }
