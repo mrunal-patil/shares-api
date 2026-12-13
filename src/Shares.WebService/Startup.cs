@@ -8,6 +8,7 @@ using Microsoft.Extensions.Hosting;
 using Shares.Domain.Ports;
 using Shares.Domain.Services;
 using Shares.Domain.Usecases;
+using Shares.WebService.Excel;
 
 namespace Shares.Api
 {
@@ -24,12 +25,18 @@ namespace Shares.Api
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddControllers();
+            services.AddControllers(options =>
+            {
+                // JSON stays the default; ?format=xlsx (or Accept: XlsxOutputFormatter.MediaType) downloads Excel
+                options.OutputFormatters.Add(new XlsxOutputFormatter());
+                options.Filters.Add<ExcelFormatFilter>();
+            });
 
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1",
                     new Microsoft.OpenApi.Models.OpenApiInfo {Title = $"{APP_NAME}", Version = "v1"});
+                c.OperationFilter<ExcelFormatSwaggerFilter>();
             });
 
             services.AddScoped<SaveStockHistory>();
