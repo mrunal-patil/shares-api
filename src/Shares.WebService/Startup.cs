@@ -1,5 +1,4 @@
 using System;
-using System.Net.Http;
 using Download.StockHistory.Adapter;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -39,6 +38,8 @@ namespace Shares.Api
             services.AddScoped<StopLossIndicator>();
             services.AddScoped<AverageCalculator>();
             services.AddScoped<CurrentPerformanceCalculator>();
+            services.AddScoped<RevenueCalculator>();
+            services.AddScoped<ProfitCalculator>();
 
             services.AddScoped<ICreateCycles, CyclesCreator>();
             services.AddScoped<ICreateStopLossCycles, StopLossCyclesCreator>();
@@ -50,6 +51,18 @@ namespace Shares.Api
             {
                 client.BaseAddress = new Uri(Configuration["FinnhubApi:Url"] ?? string.Empty);
                 client.DefaultRequestHeaders.Add("X-Finnhub-Token", Configuration["FinnhubApi:ApiKey"]);
+            });
+
+            services.AddHttpClient<IDownloadRevenue, RevenueDownloader>(client =>
+            {
+                client.BaseAddress = new Uri(Configuration["YahooFinanceFundamentalsApi:Url"] ?? string.Empty);
+                client.DefaultRequestHeaders.Add("user-agent", "Mozilla/5.0");
+            });
+
+            services.AddHttpClient<IDownloadProfit, ProfitDownloader>(client =>
+            {
+                client.BaseAddress = new Uri(Configuration["YahooFinanceFundamentalsApi:Url"] ?? string.Empty);
+                client.DefaultRequestHeaders.Add("user-agent", "Mozilla/5.0");
             });
         }
 
