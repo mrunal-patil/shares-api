@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Download.StockHistory.Adapter;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -8,6 +8,7 @@ using Microsoft.Extensions.Hosting;
 using Shares.Domain.Ports;
 using Shares.Domain.Services;
 using Shares.Domain.Usecases;
+using Shares.WebService.Excel;
 
 namespace Shares.Api
 {
@@ -24,12 +25,18 @@ namespace Shares.Api
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddControllers();
+            services.AddControllers(options =>
+            {
+                // Excel is the default (first formatter wins); ?format=json or Accept: application/json returns JSON
+                options.OutputFormatters.Insert(0, new XlsxOutputFormatter());
+                options.Filters.Add<ExcelFormatFilter>();
+            });
 
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1",
                     new Microsoft.OpenApi.Models.OpenApiInfo {Title = $"{APP_NAME}", Version = "v1"});
+                c.OperationFilter<ExcelFormatSwaggerFilter>();
             });
 
             services.AddScoped<SaveStockHistory>();

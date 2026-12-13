@@ -5,6 +5,7 @@ using Shares.Domain.Usecases;
 using System.Threading.Tasks;
 using Shares.Domain.Entities;
 using Shares.WebService.Dtos.Request;
+using Shares.WebService.Excel;
 
 namespace Shares.WebService.Controllers
 {
@@ -12,6 +13,7 @@ namespace Shares.WebService.Controllers
     public class StockHistoryController(AverageCalculator averageCalculator, SaveStockHistory saveStockHistory) : ControllerBase
     {
         [HttpGet("Averaged-Over-One-Quarter")]
+        [ExcelMatrixLayout(MatrixLayout.TickersAreColumns)]
         public async Task<IActionResult> GetAverageOverOneQuarter()
         {
             var matrix = await averageCalculator.Get(AveragedOver.OneQuarter);
@@ -20,6 +22,7 @@ namespace Shares.WebService.Controllers
         }
 
         [HttpGet("Averaged-Over-Two-Quarters")]
+        [ExcelMatrixLayout(MatrixLayout.TickersAreColumns)]
         public async Task<IActionResult> GetAverageOverTwoQuarters()
         {
             var matrix = await averageCalculator.Get(AveragedOver.TwoQuarters);
@@ -28,6 +31,7 @@ namespace Shares.WebService.Controllers
         }
 
         [HttpGet("Averaged-Over-Four-Quarters")]
+        [ExcelMatrixLayout(MatrixLayout.TickersAreColumns)]
         public async Task<IActionResult> GetAverageOverYear()
         {
             var matrix = await averageCalculator.Get(AveragedOver.Year);
