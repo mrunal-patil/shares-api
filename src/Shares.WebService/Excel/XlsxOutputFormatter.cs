@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Formatters;
 
 namespace Shares.WebService.Excel;
@@ -35,7 +36,9 @@ public class XlsxOutputFormatter : OutputFormatter
 
         // ZipArchive writes synchronously, and Kestrel only allows async writes, so build it in memory first
         using var buffer = new MemoryStream();
-        XlsxWriter.Write(ExcelTable.From(context.Object), buffer);
+        var layout = context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<ExcelMatrixLayoutAttribute>()?.Layout
+                     ?? MatrixLayout.TickersAreRows;
+        XlsxWriter.Write(ExcelTable.From(context.Object, layout), buffer);
         buffer.Position = 0;
         await buffer.CopyToAsync(response.Body);
     }

@@ -16,20 +16,18 @@ public sealed record ExcelTable(IReadOnlyList<string> Headers, IReadOnlyList<IRe
     /// a list of objects becomes one row per object with a column per property,
     /// and a single object becomes one row.
     /// </summary>
-    public static ExcelTable From(object value) => value switch
+    public static ExcelTable From(object value, MatrixLayout matrixLayout = MatrixLayout.TickersAreRows) => value switch
     {
         null => new ExcelTable([], []),
-        Matrix matrix => FromMatrix(matrix),
+        Matrix matrix => FromMatrix(matrix, matrixLayout),
         string text => new ExcelTable(["Value"], [[text]]),
         IEnumerable items => FromItems(items.Cast<object>().ToList(), ElementType(items.GetType())),
         _ => FromItems([value], value.GetType())
     };
 
-    private static ExcelTable FromMatrix(Matrix matrix)
+    private static ExcelTable FromMatrix(Matrix matrix, MatrixLayout layout)
     {
-        var width = matrix.Rows.Count == 0 ? 0 : matrix.Rows.Max(r => r.Elements.Count);
-
-        if (matrix.TickersAreColumns)
+        if (layout == MatrixLayout.TickersAreColumns)
         {
             var headers = matrix.Tickers.ToList();
             var rows = matrix.Rows
@@ -39,6 +37,7 @@ public sealed record ExcelTable(IReadOnlyList<string> Headers, IReadOnlyList<IRe
         }
 
         // One row per ticker
+        var width = matrix.Rows.Count == 0 ? 0 : matrix.Rows.Max(r => r.Elements.Count);
         var rowHeaders = new List<string> { "Ticker" };
         rowHeaders.AddRange(Enumerable.Range(1, width).Select(i => $"Value {i}"));
 
