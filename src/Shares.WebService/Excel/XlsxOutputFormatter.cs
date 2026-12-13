@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Formatters;
 
 namespace Shares.WebService.Excel;
@@ -20,12 +19,14 @@ public class XlsxOutputFormatter : OutputFormatter
         SupportedMediaTypes.Add(MediaType);
     }
 
-    // Errors (exceptions, problem details, plain messages) stay JSON/text
-    protected override bool CanWriteType(Type type) =>
-        type is not null &&
-        type != typeof(string) &&
-        !typeof(Exception).IsAssignableFrom(type) &&
-        !typeof(ProblemDetails).IsAssignableFrom(type);
+    // Only responses that ExcelFormatFilter marked as successful become Excel, so every error
+    // (whatever its body type: string, exception, problem details, anonymous object) stays JSON/text.
+    // The status code itself isn't set yet when MVC picks a formatter, hence the filter's flag.
+    public override bool CanWriteResult(OutputFormatterCanWriteContext context) =>
+        context.HttpContext.Items.ContainsKey(ExcelFormatFilter.ExcelAllowedKey) &&
+        base.CanWriteResult(context);
+
+    protected override bool CanWriteType(Type type) => type is not null;
 
     public override async Task WriteResponseBodyAsync(OutputFormatterWriteContext context)
     {

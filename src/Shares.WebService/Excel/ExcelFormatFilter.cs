@@ -10,14 +10,18 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 namespace Shares.WebService.Excel;
 
 /// <summary>
-/// Picks the response format from ?format=xlsx (the default) or ?format=json.
-/// Only successful responses are switched; errors keep their normal format.
+/// Decides which responses may be Excel: only successful (2xx) object results.
+/// Anything else (errors of any type, or results this filter never saw) keeps its normal format.
+/// Also picks the format from ?format=xlsx (the default) or ?format=json.
 /// </summary>
 public class ExcelFormatFilter : IResultFilter
 {
     public const string QueryParameter = "format";
     public const string ExcelFormat = "xlsx";
     public const string JsonFormat = "json";
+
+    // Set on HttpContext.Items when the response may be written as Excel; read by XlsxOutputFormatter
+    internal static readonly object ExcelAllowedKey = new();
 
     private static readonly Dictionary<string, string> MediaTypes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -27,11 +31,13 @@ public class ExcelFormatFilter : IResultFilter
 
     public void OnResultExecuting(ResultExecutingContext context)
     {
-        var format = context.HttpContext.Request.Query[QueryParameter].ToString();
-        if (!MediaTypes.TryGetValue(format, out var mediaType))
+        if (context.Result is not ObjectResult result || (result.StatusCode ?? 200) is < 200 or >= 300)
             return;
 
-        if (context.Result is ObjectResult result && (result.StatusCode ?? 200) is >= 200 and < 300)
+        context.HttpContext.Items[ExcelAllowedKey] = true;
+
+        var format = context.HttpContext.Request.Query[QueryParameter].ToString();
+        if (MediaTypes.TryGetValue(format, out var mediaType))
         {
             result.ContentTypes.Clear();
             result.ContentTypes.Add(mediaType);
