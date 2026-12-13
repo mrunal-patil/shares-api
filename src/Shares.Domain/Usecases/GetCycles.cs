@@ -28,21 +28,19 @@ namespace Shares.Domain.Usecases
                     continue;
 
                 var startCycle = orderedStockHistory[i];
-                var endOfCycle = orderedStockHistory
-                    .Where(s => s.Date > startCycle.Date)
-                    .FirstOrDefault(s => s.ClosingPrice >= startCycle.ClosingPrice);
+                var endOfCycleIndex = orderedStockHistory.FindIndex(i + 1, s => s.ClosingPrice >= startCycle.ClosingPrice);
 
-                var cycle = new Cycle(
-                    orderedStockHistory.GetRange(i, orderedStockHistory.IndexOf(endOfCycle) - i + 1),
-                    default,
-                    default);
-
-                cycles.Add(cycle);
-
-                if (endOfCycle == null)
+                // The price has not recovered yet: the cycle is still ongoing, so it runs until the last day.
+                if (endOfCycleIndex == -1)
+                {
+                    cycles.Add(new Cycle(orderedStockHistory.GetRange(i, orderedStockHistory.Count - i), default, default));
                     break;
+                }
 
-                i = orderedStockHistory.IndexOf(endOfCycle);
+                cycles.Add(new Cycle(orderedStockHistory.GetRange(i, endOfCycleIndex - i + 1), default, default));
+
+                // Continue from the recovery day, as the next drop can start on that same day.
+                i = endOfCycleIndex - 1;
             }
 
             return cycles;
