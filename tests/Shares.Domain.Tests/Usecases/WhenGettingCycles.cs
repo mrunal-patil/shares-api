@@ -97,3 +97,45 @@ public class GivenThePriceDropsAndRecoversTwice
             options => options.WithStrictOrdering());
     }
 }
+
+public class GivenThePriceDropsOnTheFirstDayAndNeverRecovers
+{
+    [Fact]
+    public async Task ShouldReturnTheOngoingCycleUntilTheLastDay()
+    {
+        var sut = new GetCycles(StockHistoryDownloaderMock.Returning("AAPL",
+            Day(2024, 1, 1, 100m), Day(2024, 1, 2, 90m), Day(2024, 1, 3, 95m)).Object);
+
+        var cycles = await sut.Invoke(new DateTime(2024, 1, 1), new DateTime(2024, 12, 31), "AAPL");
+
+        cycles.Should().ContainSingle().Which.StockHistory.Select(s => s.Date.Day).Should().Equal(1, 2, 3);
+    }
+}
+
+public class GivenALaterDropThatNeverRecovers
+{
+    [Fact]
+    public async Task ShouldReturnTheOngoingCycleUntilTheLastDay()
+    {
+        var sut = new GetCycles(StockHistoryDownloaderMock.Returning("AAPL",
+            Day(2024, 1, 1, 90m), Day(2024, 1, 2, 100m), Day(2024, 1, 3, 80m), Day(2024, 1, 4, 85m)).Object);
+
+        var cycles = await sut.Invoke(new DateTime(2024, 1, 1), new DateTime(2024, 12, 31), "AAPL");
+
+        cycles.Should().ContainSingle().Which.StockHistory.Select(s => s.Date.Day).Should().Equal(2, 3, 4);
+    }
+
+    [Fact]
+    public async Task ShouldKeepTheRecoveredCyclesBeforeIt()
+    {
+        var sut = new GetCycles(StockHistoryDownloaderMock.Returning("AAPL",
+            Day(2024, 1, 1, 100m), Day(2024, 1, 2, 90m), Day(2024, 1, 3, 100m),
+            Day(2024, 1, 4, 110m), Day(2024, 1, 5, 105m)).Object);
+
+        var cycles = await sut.Invoke(new DateTime(2024, 1, 1), new DateTime(2024, 12, 31), "AAPL");
+
+        cycles.Select(c => c.StockHistory.Select(s => s.Date.Day)).Should().BeEquivalentTo(
+            new[] { new[] { 1, 2, 3 }, new[] { 4, 5 } },
+            options => options.WithStrictOrdering());
+    }
+}
