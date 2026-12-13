@@ -15,8 +15,8 @@ public class Timeseries
 
 public class TimeseriesResult
 {
-    [JsonProperty("quarterlyTotalRevenue")]
-    public List<RevenueValue> QuarterlyTotalRevenue { get; set; }
+    [JsonProperty("quarterlyOperatingRevenue")]
+    public List<RevenueValue> QuarterlyOperatingRevenue { get; set; }
 }
 
 public class RevenueValue
