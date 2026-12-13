@@ -121,3 +121,42 @@ public class GivenTodayIsThePeak
         performance.LowestValueInCurrentCycle.Should().Be(0m);
     }
 }
+
+public class GivenATickerWithoutStockHistory
+{
+    [Fact]
+    public async Task ShouldReturnThatTickerWithoutValuesAndCarryOnWithTheOthers()
+    {
+        var sut = new CurrentPerformanceCalculator(StockHistoryDownloaderMock.Returning("AAPL", Day(2024, 1, 1, 100m)).Object);
+
+        var performances = await sut.Invoke();
+
+        performances.Select(p => p.Ticker).Should().Equal(Constants.CurrentPerformanceTickers);
+        var withoutHistory = performances.First(p => p.Ticker == "MSFT");
+        withoutHistory.TodaysValue.Should().BeNull();
+        withoutHistory.PeakValue.Should().BeNull();
+        withoutHistory.LowestValueInCurrentCycle.Should().BeNull();
+        performances.First(p => p.Ticker == "AAPL").TodaysValue.Should().Be(100m);
+    }
+}
+
+public class GivenTheDownloadFailsForATicker
+{
+    [Fact]
+    public async Task ShouldReturnThatTickerWithoutValuesAndCarryOnWithTheOthers()
+    {
+        var downloader = StockHistoryDownloaderMock.ReturningForEveryTicker(Day(2024, 1, 1, 100m));
+        downloader.Setup(d => d.GetByDateAndTicker(It.IsAny<DateTime>(), It.IsAny<DateTime>(), "AAPL"))
+            .ThrowsAsync(new InvalidOperationException("Service unavailable"));
+        var sut = new CurrentPerformanceCalculator(downloader.Object);
+
+        var performances = await sut.Invoke();
+
+        performances.Select(p => p.Ticker).Should().Equal(Constants.CurrentPerformanceTickers);
+        var failed = performances.First(p => p.Ticker == "AAPL");
+        failed.TodaysValue.Should().BeNull();
+        failed.PeakValue.Should().BeNull();
+        failed.LowestValueInCurrentCycle.Should().BeNull();
+        performances.First(p => p.Ticker == "MSFT").TodaysValue.Should().Be(100m);
+    }
+}

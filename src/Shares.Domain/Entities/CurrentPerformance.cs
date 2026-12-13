@@ -6,20 +6,26 @@ namespace Shares.Domain.Entities
     {
         public CurrentPerformance(
             string ticker,
-            decimal todaysValue,
-            decimal peakValue,
-            decimal lowestValueInCurrentCycle)
+            decimal? todaysValue,
+            decimal? peakValue,
+            decimal? lowestValueInCurrentCycle)
         {
             Ticker = ticker;
-            TodaysValue = Math.Round(todaysValue, 2);
-            PeakValue = Math.Round(peakValue, 2);
-            LowestValueInCurrentCycle = Math.Round(lowestValueInCurrentCycle, 2);
+            TodaysValue = Round(todaysValue);
+            PeakValue = Round(peakValue);
+            LowestValueInCurrentCycle = Round(lowestValueInCurrentCycle);
         }
 
         public string Ticker { get; }
-        public decimal TodaysValue { get; }
-        public decimal PeakValue { get; }
-        public decimal LowestValueInCurrentCycle { get; }
+        /// <summary>Empty when the ticker has no stock history.</summary>
+        public decimal? TodaysValue { get; }
+        /// <summary>Empty when the ticker has no stock history.</summary>
+        public decimal? PeakValue { get; }
+        /// <summary>Empty when the ticker has no stock history; 0 when today is the peak.</summary>
+        public decimal? LowestValueInCurrentCycle { get; }
+
+        private static decimal? Round(decimal? value) => value.HasValue ? Math.Round(value.Value, 2) : null;
+
         // public decimal DropInCurrentCycleToday => Math.Round(1 - TodaysValue / PeakValue, 2);
     }
 }
