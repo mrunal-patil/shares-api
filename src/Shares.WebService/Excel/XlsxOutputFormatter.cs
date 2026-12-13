@@ -8,8 +8,8 @@ using Microsoft.AspNetCore.Mvc.Formatters;
 namespace Shares.WebService.Excel;
 
 /// <summary>
-/// Writes any endpoint's response as an .xlsx download when the client asks for
-/// <see cref="MediaType"/> (via ?format=xlsx or the Accept header). JSON stays the default.
+/// Writes any endpoint's response as an .xlsx download. Registered as the first formatter,
+/// so it is the default; clients get JSON with ?format=json or Accept: application/json.
 /// </summary>
 public class XlsxOutputFormatter : OutputFormatter
 {

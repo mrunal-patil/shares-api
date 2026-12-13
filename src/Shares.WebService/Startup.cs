@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Download.StockHistory.Adapter;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -27,8 +27,8 @@ namespace Shares.Api
         {
             services.AddControllers(options =>
             {
-                // JSON stays the default; ?format=xlsx (or Accept: XlsxOutputFormatter.MediaType) downloads Excel
-                options.OutputFormatters.Add(new XlsxOutputFormatter());
+                // Excel is the default (first formatter wins); ?format=json or Accept: application/json returns JSON
+                options.OutputFormatters.Insert(0, new XlsxOutputFormatter());
                 options.Filters.Add<ExcelFormatFilter>();
             });
 

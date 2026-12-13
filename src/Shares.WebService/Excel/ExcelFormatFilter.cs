@@ -10,24 +10,31 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 namespace Shares.WebService.Excel;
 
 /// <summary>
-/// Lets every endpoint be downloaded as Excel by adding ?format=xlsx.
-/// Only successful responses are switched to Excel; errors keep their normal format.
+/// Picks the response format from ?format=xlsx (the default) or ?format=json.
+/// Only successful responses are switched; errors keep their normal format.
 /// </summary>
 public class ExcelFormatFilter : IResultFilter
 {
     public const string QueryParameter = "format";
     public const string ExcelFormat = "xlsx";
+    public const string JsonFormat = "json";
+
+    private static readonly Dictionary<string, string> MediaTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [ExcelFormat] = XlsxOutputFormatter.MediaType,
+        [JsonFormat] = "application/json"
+    };
 
     public void OnResultExecuting(ResultExecutingContext context)
     {
         var format = context.HttpContext.Request.Query[QueryParameter].ToString();
-        if (!string.Equals(format, ExcelFormat, StringComparison.OrdinalIgnoreCase))
+        if (!MediaTypes.TryGetValue(format, out var mediaType))
             return;
 
         if (context.Result is ObjectResult result && (result.StatusCode ?? 200) is >= 200 and < 300)
         {
             result.ContentTypes.Clear();
-            result.ContentTypes.Add(XlsxOutputFormatter.MediaType);
+            result.ContentTypes.Add(mediaType);
         }
     }
 
@@ -50,12 +57,12 @@ public class ExcelFormatSwaggerFilter : IOperationFilter
             Name = ExcelFormatFilter.QueryParameter,
             In = ParameterLocation.Query,
             Required = false,
-            Description = "Response format: json (default) or xlsx to download an Excel file.",
+            Description = "Response format: xlsx (default) downloads an Excel file, json returns JSON.",
             Schema = new OpenApiSchema
             {
                 Type = "string",
-                Enum = new List<IOpenApiAny> { new OpenApiString("json"), new OpenApiString(ExcelFormatFilter.ExcelFormat) },
-                Default = new OpenApiString("json")
+                Enum = new List<IOpenApiAny> { new OpenApiString(ExcelFormatFilter.ExcelFormat), new OpenApiString(ExcelFormatFilter.JsonFormat) },
+                Default = new OpenApiString(ExcelFormatFilter.ExcelFormat)
             }
         });
     }
