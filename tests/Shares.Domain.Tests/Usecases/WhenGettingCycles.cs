@@ -98,6 +98,23 @@ public class GivenThePriceDropsAndRecoversTwice
     }
 }
 
+public class GivenANewDropStartsOnTheDayThePriceRecovered
+{
+    [Fact]
+    public async Task ShouldStartTheNextCycleOnTheRecoveryDay()
+    {
+        var sut = new GetCycles(StockHistoryDownloaderMock.Returning("AAPL",
+            Day(2024, 1, 1, 100m), Day(2024, 1, 2, 90m), Day(2024, 1, 3, 100m),
+            Day(2024, 1, 4, 95m), Day(2024, 1, 5, 100m)).Object);
+
+        var cycles = await sut.Invoke(new DateTime(2024, 1, 1), new DateTime(2024, 12, 31), "AAPL");
+
+        cycles.Select(c => c.StockHistory.Select(s => s.Date.Day)).Should().BeEquivalentTo(
+            new[] { new[] { 1, 2, 3 }, new[] { 3, 4, 5 } },
+            options => options.WithStrictOrdering());
+    }
+}
+
 public class GivenThePriceDropsOnTheFirstDayAndNeverRecovers
 {
     [Fact]

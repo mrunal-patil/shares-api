@@ -39,7 +39,8 @@ namespace Shares.Domain.Usecases
 
                 cycles.Add(new Cycle(orderedStockHistory.GetRange(i, endOfCycleIndex - i + 1), default, default));
 
-                i = endOfCycleIndex;
+                // Continue from the recovery day, as the next drop can start on that same day.
+                i = endOfCycleIndex - 1;
             }
 
             return cycles;
