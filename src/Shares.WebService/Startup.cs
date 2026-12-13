@@ -39,6 +39,7 @@ namespace Shares.Api
             services.AddScoped<AverageCalculator>();
             services.AddScoped<CurrentPerformanceCalculator>();
             services.AddScoped<RevenueCalculator>();
+            services.AddScoped<ProfitCalculator>();
 
             services.AddScoped<ICreateCycles, CyclesCreator>();
             services.AddScoped<ICreateStopLossCycles, StopLossCyclesCreator>();
@@ -53,6 +54,12 @@ namespace Shares.Api
             });
 
             services.AddHttpClient<IDownloadRevenue, RevenueDownloader>(client =>
+            {
+                client.BaseAddress = new Uri(Configuration["YahooFinanceFundamentalsApi:Url"] ?? string.Empty);
+                client.DefaultRequestHeaders.Add("user-agent", "Mozilla/5.0");
+            });
+
+            services.AddHttpClient<IDownloadProfit, ProfitDownloader>(client =>
             {
                 client.BaseAddress = new Uri(Configuration["YahooFinanceFundamentalsApi:Url"] ?? string.Empty);
                 client.DefaultRequestHeaders.Add("user-agent", "Mozilla/5.0");

@@ -18,6 +18,7 @@ public class RevenueCalculator(IDownloadRevenue downloadRevenue)
         foreach (var ticker in Constants.CurrentPerformanceTickers)
         {
             decimal? totalRevenue = null;
+            string currency = null;
             try
             {
                 var lastQuarters = (await downloadRevenue.GetLastQuarters(ticker))
@@ -27,7 +28,10 @@ public class RevenueCalculator(IDownloadRevenue downloadRevenue)
 
                 // Missing quarters count as 0; total is in billions of the reporting currency
                 if (lastQuarters.Count != 0)
+                {
                     totalRevenue = Math.Round(lastQuarters.Sum(q => q.Revenue) / OneBillion, 2);
+                    currency = lastQuarters[0].Currency;
+                }
             }
             catch (Exception exception)
             {
@@ -37,7 +41,8 @@ public class RevenueCalculator(IDownloadRevenue downloadRevenue)
             revenues.Add(new Revenue
             {
                 Ticker = ticker,
-                RevenueLastFourQuarters = totalRevenue
+                RevenueLastFourQuarters = totalRevenue,
+                Currency = currency
             });
         }
 
