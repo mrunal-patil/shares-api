@@ -13,6 +13,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adapters", "adapters", "{BD
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Download.StockHistory.Adapter", "src\adapters\Download.StockHistory.Adapter\Download.StockHistory.Adapter.csproj", "{391B4F5D-920F-4878-AF9A-7D021413354C}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shares.Domain.Tests", "tests\Shares.Domain.Tests\Shares.Domain.Tests.csproj", "{CCD92D6F-CDE4-42C2-958B-6A733628EB25}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adapters", "adapters", "{6DB317D0-72CE-DC92-F64C-68D73B362CB8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Download.StockHistory.Adapter.Tests", "tests\adapters\Download.StockHistory.Adapter.Tests\Download.StockHistory.Adapter.Tests.csproj", "{2BBFCFC7-0599-4ED6-ACBD-89881B210F54}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -31,6 +39,14 @@ Global
 		{391B4F5D-920F-4878-AF9A-7D021413354C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{391B4F5D-920F-4878-AF9A-7D021413354C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{391B4F5D-920F-4878-AF9A-7D021413354C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CCD92D6F-CDE4-42C2-958B-6A733628EB25}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CCD92D6F-CDE4-42C2-958B-6A733628EB25}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CCD92D6F-CDE4-42C2-958B-6A733628EB25}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CCD92D6F-CDE4-42C2-958B-6A733628EB25}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2BBFCFC7-0599-4ED6-ACBD-89881B210F54}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2BBFCFC7-0599-4ED6-ACBD-89881B210F54}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2BBFCFC7-0599-4ED6-ACBD-89881B210F54}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2BBFCFC7-0599-4ED6-ACBD-89881B210F54}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -40,6 +56,9 @@ Global
 		{71323A1C-5732-4E0F-B896-099EB9E37DE1} = {6879071F-C463-4028-A3C0-DF230F5DAEF2}
 		{BD6BA7C8-8128-423C-A3F7-206E0F741468} = {6879071F-C463-4028-A3C0-DF230F5DAEF2}
 		{391B4F5D-920F-4878-AF9A-7D021413354C} = {BD6BA7C8-8128-423C-A3F7-206E0F741468}
+		{CCD92D6F-CDE4-42C2-958B-6A733628EB25} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{6DB317D0-72CE-DC92-F64C-68D73B362CB8} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{2BBFCFC7-0599-4ED6-ACBD-89881B210F54} = {6DB317D0-72CE-DC92-F64C-68D73B362CB8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A265349F-EB9A-4FAC-836E-FBE1621789C1}
