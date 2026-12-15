@@ -48,10 +48,13 @@ namespace Shares.Domain
             "MSFT",
             "CRM",
             "ADBE",
-            "PLTR",
             "SNPS",
             "IBM",
             "PANW",
+            "PLTR",
+            "ANT",
+            "CRWV",
+            "NBIS",
             "GOOGL",
             "META",
             "NFLX",
@@ -98,6 +101,7 @@ namespace Shares.Domain
             "^DJI",
             "%5EIXIC",
             "VTSMX",
+            "SPY",
             "RSP",
             "VUSD.L",
             "EXXT.DE",
@@ -127,7 +131,7 @@ namespace Shares.Domain
         /// <summary>
         /// List of tickers processed for quarterly stock average calculations.
         /// </summary>
-        internal static readonly List<string> StockAverageTickers =
+        internal static readonly List<string> StockAverageTickers = 
         [
             "EXXT.DE",
             "XLKS.MI",
@@ -231,7 +235,11 @@ namespace Shares.Domain
             "SU.PA",
             "005930.KS",
             "SP2Q.DE",
-            "XNAS.DE"
+            "XNAS.DE",
+            "SPY",
+            "ANT",
+            "CRWV",
+            "NBIS"
         ];
         
         /// <summary>
@@ -255,6 +263,9 @@ namespace Shares.Domain
             "BRK-B",
             "SPCX",
             "HY9H.F",
+            "ANT",
+            "CRWV",
+            "NBIS",
             "KOG.OL",
             "RHM.DE",
             "SDV1.F",
@@ -269,6 +280,7 @@ namespace Shares.Domain
             "^DJI",
             "%5EIXIC",
             "VTSMX",
+            "SPY",
             "RSP",
             "^NDX",
             "TDIV",
